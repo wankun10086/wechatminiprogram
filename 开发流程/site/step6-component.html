@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第6章：自定义组件 - 微信小程序开发教程</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+
+<div class="scroll-progress"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+    小程序开发教程
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="step1-register.html">环境搭建</a></li>
+    <li><a href="step2-structure.html">项目结构</a></li>
+    <li><a href="step3-config.html">配置系统</a></li>
+    <li><a href="step4-lifecycle.html">生命周期</a></li>
+    <li><a href="step5-view.html">视图层</a></li>
+    <li><a href="step6-component.html" class="active">组件</a></li>
+    <li><a href="step7-api.html">API</a></li>
+    <li><a href="step8-publish.html">发布</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="theme-toggle" title="切换暗色模式">🌙</button>
+    <button class="mobile-menu-btn" title="菜单"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <div class="page-header">
+    <h1>第 6 章：自定义组件</h1>
+    <p>创建可复用组件、组件通信、生命周期、behaviors 代码复用</p>
+  </div>
+
+  <div class="section" style="max-width:900px;">
+
+    <div class="callout info fade-in">
+      <span class="callout-icon">📋</span>
+      <div>
+        <strong>本章目标：</strong>学会创建和使用自定义组件，掌握组件间的数据传递和事件通信。预计耗时 40 分钟。
+      </div>
+    </div>
+
+    <!-- 组件结构 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">组件文件结构</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        自定义组件和页面一样由 4 个文件组成，放在 <code>components/</code> 目录下。
+      </p>
+
+      <div style="display:grid;grid-template-columns:280px 1fr;gap:1.5rem;align-items:start;">
+        <div class="file-tree">
+          <div style="color:var(--text-light);font-size:0.75rem;font-weight:600;margin-bottom:8px;">📂 组件目录</div>
+          <div><span class="folder">📁 components/</span></div>
+          <div><span class="indent" style="width:24px"></span><span class="folder">📁 my-card/</span></div>
+          <div><span class="indent" style="width:48px"></span><span class="file">📄 my-card.js</span> <span style="color:var(--text-light);font-size:0.75rem;">组件逻辑</span></div>
+          <div><span class="indent" style="width:48px"></span><span class="file">📄 my-card.wxml</span> <span style="color:var(--text-light);font-size:0.75rem;">组件模板</span></div>
+          <div><span class="indent" style="width:48px"></span><span class="file">📄 my-card.wxss</span> <span style="color:var(--text-light);font-size:0.75rem;">组件样式</span></div>
+          <div><span class="indent" style="width:48px"></span><span class="file">📄 my-card.json</span> <span style="color:var(--text-light);font-size:0.75rem;">声明组件</span></div>
+        </div>
+        <div class="card">
+          <h3>关键区别：json 中必须声明 component</h3>
+          <div class="code-block" style="margin-top:0.75rem;">
+            <div class="code-header"><span class="code-lang">my-card.json</span><button class="code-copy">复制</button></div>
+<pre><code class="language-json">{
+  "component": true
+}</code></pre>
+          </div>
+          <p style="color:var(--text-light);font-size:0.88rem;margin-top:0.75rem;">
+            这行声明告诉框架「这是一个组件」，而不是页面。缺少这行会导致组件无法正常工作。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 创建组件 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">创建组件</h2>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">my-card.js</button>
+          <button class="code-tab-btn" data-index="1">my-card.wxml</button>
+          <button class="code-tab-btn" data-index="2">my-card.wxss</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// components/my-card/my-card.js
+Component({
+  // 属性：外部传入的数据
+  properties: {
+    title: {
+      type: String,
+      value: '默认标题'
+    },
+    content: {
+      type: String,
+      value: ''
+    },
+    count: {
+      type: Number,
+      value: 0
+    }
+  },
+
+  // 内部数据
+  data: {
+    isExpanded: false
+  },
+
+  // 方法
+  methods: {
+    onTap() {
+      this.setData({
+        isExpanded: !this.data.isExpanded
+      })
+      // 向父组件发送事件
+      this.triggerEvent('cardtap', {
+        title: this.data.title,
+        expanded: this.data.isExpanded
+      })
+    },
+
+    onClose() {
+      this.triggerEvent('close', { title: this.data.title })
+    }
+  },
+
+  // 组件生命周期
+  lifetimes: {
+    created() {
+      console.log('组件实例创建')
+    },
+    attached() {
+      console.log('组件进入页面树')
+    },
+    detached() {
+      console.log('组件离开页面树')
+    }
+  }
+})</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- components/my-card/my-card.wxml --&gt;
+&lt;view class="card" bindtap="onTap"&gt;
+  &lt;view class="card-header"&gt;
+    &lt;text class="card-title"&gt;{{title}}&lt;/text&gt;
+    &lt;text class="card-count"&gt;{{count}}&lt;/text&gt;
+    &lt;view class="close-btn" catchtap="onClose"&gt;✕&lt;/view&gt;
+  &lt;/view&gt;
+
+  &lt;!-- 默认内容插槽 --&gt;
+  &lt;view class="card-body" wx:if="{{isExpanded || content}}"&gt;
+    &lt;text wx:if="{{content}}"&gt;{{content}}&lt;/text&gt;
+    &lt;slot&gt;&lt;/slot&gt;
+  &lt;/view&gt;
+&lt;/view&gt;</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXSS</span><button class="code-copy">复制</button></div>
+<pre><code class="language-css">/* components/my-card/my-card.wxss */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+}
+
+.card-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-count {
+  background: #07C160;
+  color: #fff;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-right: 12px;
+}
+
+.close-btn {
+  color: #999;
+  padding: 4px 8px;
+}
+
+.card-body {
+  padding: 0 16px 16px;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 使用组件 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">使用组件</h2>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">page.json 注册</button>
+          <button class="code-tab-btn" data-index="1">page.wxml 使用</button>
+          <button class="code-tab-btn" data-index="2">page.js 处理事件</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">pages/index/index.json</span><button class="code-copy">复制</button></div>
+<pre><code class="language-json">{
+  "usingComponents": {
+    "my-card": "/components/my-card/my-card"
+  }
+}</code></pre>
+          </div>
+          <div class="callout info" style="margin-top:0.5rem;">
+            <span class="callout-icon">💡</span>
+            <div><code>my-card</code> 是自定义的标签名，<code>/components/my-card/my-card</code> 是组件路径。</div>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">pages/index/index.wxml</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- 基本使用 --&gt;
+&lt;my-card title="学习笔记" content="今天学了组件开发" /&gt;
+
+&lt;!-- 传递数据 --&gt;
+&lt;my-card
+  title="{{item.title}}"
+  content="{{item.content}}"
+  count="{{item.count}}"
+  bind:cardtap="onCardTap"
+  bind:close="onCardClose"
+/&gt;
+
+&lt;!-- 使用插槽 --&gt;
+&lt;my-card title="自定义内容"&gt;
+  &lt;view&gt;这是通过 slot 传入的内容&lt;/view&gt;
+  &lt;image src="/images/pic.png" /&gt;
+&lt;/my-card&gt;</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">pages/index/index.js</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">Page({
+  onCardTap(e) {
+    // 接收组件通过 triggerEvent 发送的数据
+    console.log(e.detail.title)
+    console.log(e.detail.expanded)
+  },
+
+  onCardClose(e) {
+    console.log('关闭:', e.detail.title)
+  }
+})</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 组件通信 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">组件通信方式</h2>
+
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;">
+        <!-- 父到子 -->
+        <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;">
+          <div style="background:var(--primary);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;min-width:100px;text-align:center;">
+            父组件
+          </div>
+          <div style="flex:1;text-align:center;">
+            <div style="font-size:0.85rem;color:var(--text-light);margin-bottom:4px;">properties（属性传递）</div>
+            <div style="height:3px;background:linear-gradient(90deg, var(--primary), var(--accent-blue));border-radius:3px;position:relative;">
+              <div style="position:absolute;right:-6px;top:-4px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid var(--accent-blue);"></div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--accent-blue);margin-top:4px;">title="{{value}}"</div>
+          </div>
+          <div style="background:var(--accent-blue);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;min-width:100px;text-align:center;">
+            子组件
+          </div>
+        </div>
+
+        <!-- 子到父 -->
+        <div style="display:flex;align-items:center;gap:1.5rem;">
+          <div style="background:var(--primary);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;min-width:100px;text-align:center;">
+            父组件
+          </div>
+          <div style="flex:1;text-align:center;">
+            <div style="font-size:0.85rem;color:var(--text-light);margin-bottom:4px;">triggerEvent（事件通信）</div>
+            <div style="height:3px;background:linear-gradient(90deg, var(--accent-purple), var(--primary));border-radius:3px;position:relative;">
+              <div style="position:absolute;left:-6px;top:-4px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:10px solid var(--primary);"></div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--accent-purple);margin-top:4px;">bind:myevent="handler"</div>
+          </div>
+          <div style="background:var(--accent-purple);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;min-width:100px;text-align:center;">
+            子组件
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:1.5rem;">
+        <div class="card">
+          <h3>父 → 子：properties</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">子组件 JS</span></div>
+<pre><code class="language-javascript">Component({
+  properties: {
+    title: {
+      type: String,
+      value: '默认值',
+      observer(newVal) {
+        // 监听变化
+        console.log('title 变了:', newVal)
+      }
+    }
+  }
+})</code></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>子 → 父：triggerEvent</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">子组件 JS</span></div>
+<pre><code class="language-javascript">Component({
+  methods: {
+    onTap() {
+      // 参数：事件名, detail数据, 选项
+      this.triggerEvent('myevent',
+        { value: 'hello' },
+        { bubbles: true } // 允许冒泡
+      )
+    }
+  }
+})</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 组件生命周期 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">组件生命周期</h2>
+
+      <div class="lifecycle-diagram">
+        <div class="lifecycle-node" style="background:rgba(7,193,96,0.15);color:var(--primary);" data-desc="组件实例刚被创建，此时还不能调用 setData。一般用于设置初始的 this.data。">
+          🆕 created
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(74,144,217,0.15);color:var(--accent-blue);" data-desc="组件进入页面节点树，此时可以获取 DOM 节点。适合初始化工作，如发送请求、设置定时器。">
+          🔗 attached
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(124,92,252,0.15);color:var(--accent-purple);" data-desc="组件在页面中渲染完成。适合操作 DOM、初始化需要页面尺寸的库。">
+          ✅ ready
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(242,109,141,0.15);color:var(--accent-pink);" data-desc="组件离开页面节点树。适合清理资源：清除定时器、取消事件监听、断开连接等。">
+          🗑️ detached
+        </div>
+        <div class="lifecycle-desc">👆 点击上方生命周期节点，查看详细说明</div>
+      </div>
+    </div>
+
+    <!-- Component vs Page 对比 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">Component() vs Page() 对比</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>特性</th><th>Page()</th><th>Component()</th></tr></thead>
+          <tbody>
+            <tr><td>用途</td><td>注册页面</td><td>注册可复用组件</td></tr>
+            <tr><td>数据定义</td><td><code>data: {}</code></td><td><code>data: {}</code></td></tr>
+            <tr><td>接收外部数据</td><td>通过页面参数 options</td><td>通过 <code>properties</code></td></tr>
+            <tr><td>方法定义</td><td>直接写在 Page 中</td><td>放在 <code>methods: {}</code> 中</td></tr>
+            <tr><td>生命周期</td><td>onLoad/onShow/onReady...</td><td>created/attached/ready/detached</td></tr>
+            <tr><td>向外通信</td><td>直接修改页面数据</td><td><code>triggerEvent()</code></td></tr>
+            <tr><td>获取实例</td><td><code>getCurrentPages()</code></td><td><code>this.selectComponent()</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 本章小结 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">本章小结</h2>
+      <ul class="checklist" data-key="ch6-checklist">
+        <li><input type="checkbox" id="c1"><label for="c1">会创建自定义组件（4 个文件 + component: true）</label></li>
+        <li><input type="checkbox" id="c2"><label for="c2">会使用 usingComponents 注册和使用组件</label></li>
+        <li><input type="checkbox" id="c3"><label for="c3">理解了 properties（父→子）和 triggerEvent（子→父）</label></li>
+        <li><input type="checkbox" id="c4"><label for="c4">理解了组件的生命周期（created → attached → ready → detached）</label></li>
+        <li><input type="checkbox" id="c5"><label for="c5">理解了 Component() 和 Page() 的区别</label></li>
+      </ul>
+    </div>
+
+    <div class="chapter-nav">
+      <a href="step5-view.html">
+        <span><span class="nav-label">← 上一章</span>视图层开发</span>
+      </a>
+      <a href="step7-api.html" style="text-align:right;margin-left:auto;">
+        <span><span class="nav-label">下一章 →</span>常用 API 与数据交互</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <p>本教程基于 <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/" target="_blank">微信小程序官方文档</a> 整理 · 仅供学习参考</p>
+</footer>
+
+<button class="back-to-top" title="返回顶部">↑</button>
+<script src="shared/app.js"></script>
+</body>
+</html>

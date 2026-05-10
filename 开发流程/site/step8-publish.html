@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第8章：调试、优化与发布 - 微信小程序开发教程</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+
+<div class="scroll-progress"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+    小程序开发教程
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="step1-register.html">环境搭建</a></li>
+    <li><a href="step2-structure.html">项目结构</a></li>
+    <li><a href="step3-config.html">配置系统</a></li>
+    <li><a href="step4-lifecycle.html">生命周期</a></li>
+    <li><a href="step5-view.html">视图层</a></li>
+    <li><a href="step6-component.html">组件</a></li>
+    <li><a href="step7-api.html">API</a></li>
+    <li><a href="step8-publish.html" class="active">发布</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="theme-toggle" title="切换暗色模式">🌙</button>
+    <button class="mobile-menu-btn" title="菜单"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <div class="page-header">
+    <h1>第 8 章：调试、优化与发布</h1>
+    <p>调试技巧、性能优化清单、版本上传、提审发布、CI/CD 自动化</p>
+  </div>
+
+  <div class="section" style="max-width:900px;">
+
+    <div class="callout info fade-in">
+      <span class="callout-icon">📋</span>
+      <div>
+        <strong>本章目标：</strong>掌握调试技巧和性能优化方法，完成小程序从上传到发布的全流程。预计耗时 40 分钟。
+      </div>
+    </div>
+
+    <!-- 调试技巧 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">调试技巧</h2>
+
+      <div class="accordion">
+        <div class="accordion-item open">
+          <button class="accordion-header">
+            <span>🖥️ 模拟器调试</span>
+            <span class="arrow">▼</span>
+          </button>
+          <div class="accordion-body" style="max-height:300px;">
+            <div class="accordion-body-inner">
+              <ul style="padding-left:1.2rem;line-height:2;">
+                <li><strong>Console 面板：</strong>查看 <code>console.log</code> 输出、错误信息</li>
+                <li><strong>Network 面板：</strong>查看所有网络请求、响应数据、请求耗时</li>
+                <li><strong>AppData 面板：</strong>实时查看和修改页面 data 数据</li>
+                <li><strong>Wxml 面板：</strong>查看页面节点结构、样式、盒模型</li>
+                <li><strong>Audits 面板：</strong>体验评分，自动发现性能问题</li>
+                <li><strong>自动编译：</strong>勾选「修改文件时自动编译」提升效率</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span>📱 真机调试</span>
+            <span class="arrow">▼</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <ul style="padding-left:1.2rem;line-height:2;">
+                <li><strong>真机调试：</strong>点击「真机调试」，可在电脑端查看真机的 Console 和 Network</li>
+                <li><strong>真机预览：</strong>点击「预览」，扫码在真机体验，但无法查看调试信息</li>
+                <li><strong>vConsole：</strong>在 app.json 中设置 <code>"debug": true</code>，真机上会显示调试面板</li>
+                <li><strong>远程调试：</strong>支持在 Chrome DevTools 中调试小程序</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span>🔍 常见调试场景</span>
+            <span class="arrow">▼</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>问题</th><th>排查方法</th></tr></thead>
+                  <tbody>
+                    <tr><td>页面空白</td><td>检查 app.json 的 pages 路径是否正确</td></tr>
+                    <tr><td>数据不更新</td><td>确认使用了 setData() 而非直接修改 this.data</td></tr>
+                    <tr><td>样式不生效</td><td>检查选择器是否支持、rpx 单位是否正确</td></tr>
+                    <tr><td>请求失败</td><td>检查域名是否在后台配置、是否勾选了不校验域名</td></tr>
+                    <tr><td>组件不显示</td><td>检查 usingComponents 注册路径和 component: true</td></tr>
+                    <tr><td>页面栈溢出</td><td>检查是否 navigateTo 超过 10 层</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 性能优化 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">性能优化清单</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        勾选你已经完成的优化项，状态会自动保存到浏览器中。
+      </p>
+
+      <h3 style="font-size:1.1rem;margin-bottom:0.75rem;">🚀 启动性能</h3>
+      <ul class="checklist" data-key="perf-startup">
+        <li><input type="checkbox" id="p1"><label for="p1">代码包体积控制在 1.5MB 以内（主包）</label></li>
+        <li><input type="checkbox" id="p2"><label for="p2">使用分包加载，按需下载</label></li>
+        <li><input type="checkbox" id="p3"><label for="p3">开启按需注入：<code>"lazyCodeLoading": "requiredComponents"</code></label></li>
+        <li><input type="checkbox" id="p4"><label for="p4">移除未使用的代码和资源文件</label></li>
+        <li><input type="checkbox" id="p5"><label for="p5">图片压缩，使用 WebP 格式</label></li>
+        <li><input type="checkbox" id="p6"><label for="p6">配置预下载规则 preloadRule</label></li>
+      </ul>
+
+      <h3 style="font-size:1.1rem;margin-top:1.5rem;margin-bottom:0.75rem;">⚡ 运行时性能</h3>
+      <ul class="checklist" data-key="perf-runtime">
+        <li><input type="checkbox" id="p7"><label for="p7">减少 setData 调用频率，合并多次更新</label></li>
+        <li><input type="checkbox" id="p8"><label for="p8">setData 只传递变化的数据，避免传整个大对象</label></li>
+        <li><input type="checkbox" id="p9"><label for="p9">长列表使用分页加载或虚拟列表</label></li>
+        <li><input type="checkbox" id="p10"><label for="p10">图片使用懒加载（lazy-load 属性）</label></li>
+        <li><input type="checkbox" id="p11"><label for="p11">避免在 scroll 事件中执行复杂逻辑</label></li>
+        <li><input type="checkbox" id="p12"><label for="p12">使用 WXS 处理视图层的简单逻辑</label></li>
+      </ul>
+    </div>
+
+    <!-- setData 优化 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">setData 优化示例</h2>
+
+      <div class="grid-2">
+        <div class="card" style="border-color:var(--accent-pink);">
+          <h3 style="color:var(--accent-pink);">❌ 不推荐</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">JavaScript</span></div>
+<pre><code class="language-javascript">// 1. 频繁调用
+this.setData({ name: '张三' })
+this.setData({ age: 18 })
+this.setData({ city: '北京' })
+
+// 2. 传递整个大数组
+this.setData({
+  list: this.fullList  // 可能有几百项
+})
+
+// 3. 在 scroll 事件中调用
+onPageScroll(e) {
+  this.setData({
+    scrollTop: e.scrollTop
+  })
+}</code></pre>
+          </div>
+        </div>
+        <div class="card" style="border-color:var(--primary);">
+          <h3 style="color:var(--primary);">✅ 推荐</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">JavaScript</span></div>
+<pre><code class="language-javascript">// 1. 合并调用
+this.setData({
+  name: '张三',
+  age: 18,
+  city: '北京'
+})
+
+// 2. 只更新变化的项
+this.setData({
+  'list[2].name': '新名字',
+  'list[3].status': 'done'
+})
+
+// 3. 用 data- 属性代替
+// 在 wxml 中用 data-scroll-top
+// 需要时再读取</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 发布流程 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">发布上线流程</h2>
+
+      <!-- 时间线 -->
+      <div class="steps">
+        <div class="step-item" data-step="1">
+          <h3>上传代码</h3>
+          <p>在开发者工具中点击「上传」按钮，填写版本号（如 1.0.0）和项目备注。</p>
+          <div class="callout info" style="margin-top:0.75rem;">
+            <span class="callout-icon">💡</span>
+            <div>版本号建议遵循语义化版本规范：<code>主版本.次版本.修订号</code></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <h3>设置体验版（可选）</h3>
+          <p>登录微信公众平台后台，进入「版本管理」，将开发版本设置为体验版，邀请内部人员测试。</p>
+          <ul style="padding-left:1.2rem;color:var(--text-light);font-size:0.9rem;margin-top:0.5rem;">
+            <li>体验版可以配置最多 15 名体验成员</li>
+            <li>体验版和正式版使用不同的 AppID 也可以</li>
+            <li>建议在提审前充分测试</li>
+          </ul>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <h3>提交审核</h3>
+          <p>在后台「版本管理」页面，选择要提审的版本，点击「提交审核」。</p>
+          <ul style="padding-left:1.2rem;color:var(--text-light);font-size:0.9rem;margin-top:0.5rem;">
+            <li>需要填写版本描述、功能页面截图等信息</li>
+            <li>审核时间通常 1-7 个工作日</li>
+            <li>审核不通过会有原因说明，修改后可重新提审</li>
+            <li>可以加急审核（每年有 3 次机会）</li>
+          </ul>
+        </div>
+
+        <div class="step-item" data-step="4">
+          <h3>发布上线</h3>
+          <p>审核通过后，在后台点击「发布」，小程序正式上线！</p>
+          <div class="callout success" style="margin-top:0.75rem;">
+            <span class="callout-icon">🎉</span>
+            <div>
+              <strong>恭喜！</strong>你的小程序已经上线，用户可以通过搜索或扫码访问了。<br>
+              发布后可以随时在后台查看访问数据和用户反馈。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 版本类型 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">版本类型说明</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>版本类型</th><th>说明</th><th>访问方式</th><th>上传方式</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span style="color:var(--accent-blue);font-weight:600;">开发版</span></td>
+              <td>开发者本地调试</td>
+              <td>开发者工具直接编译</td>
+              <td>无需上传</td>
+            </tr>
+            <tr>
+              <td><span style="color:var(--accent-orange);font-weight:600;">体验版</span></td>
+              <td>内部测试</td>
+              <td>扫码访问（需添加体验成员）</td>
+              <td>后台设置</td>
+            </tr>
+            <tr>
+              <td><span style="color:var(--primary);font-weight:600;">审核版</span></td>
+              <td>等待微信审核</td>
+              <td>不可访问</td>
+              <td>后台提交</td>
+            </tr>
+            <tr>
+              <td><span style="color:var(--accent-purple);font-weight:600;">正式版</span></td>
+              <td>线上版本</td>
+              <td>搜索/扫码/分享</td>
+              <td>审核通过后发布</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CI/CD -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">CI/CD 自动化上传</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        使用 <code>miniprogram-ci</code> 可以实现命令行上传代码，集成到 CI/CD 流程中。
+      </p>
+
+      <div class="terminal" data-autoplay="true" data-delay="700" data-lines='[
+        "<span class=\"prompt\">$ </span><span class=\"cmd\">npm install miniprogram-ci</span>",
+        "<span class=\"output\">added 1 package in 5s</span>",
+        "",
+        "<span class=\"prompt\">$ </span><span class=\"cmd\">node upload.js</span>",
+        "<span class=\"output\">正在上传代码...</span>",
+        "<span class=\"output\">版本: 1.0.0</span>",
+        "<span class=\"output\">描述: 首次发布</span>",
+        "<span class=\"success\">✅ 上传成功！请前往后台提交审核。</span>"
+      ]'>
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span class="terminal-title">CI/CD 上传流程</span>
+        </div>
+        <div class="terminal-body"></div>
+      </div>
+
+      <div class="code-block" style="margin-top:1rem;">
+        <div class="code-header"><span class="code-lang">upload.js</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">const ci = require('miniprogram-ci')
+
+const project = new ci.Project({
+  appid: 'your-appid',
+  type: 'miniProgram',
+  projectPath: './',
+  privateKeyPath: './private.key',  // 从后台下载
+  ignores: ['node_modules/**/*']
+})
+
+ci.upload({
+  project,
+  version: '1.0.0',
+  desc: '首次发布',
+  setting: {
+    es6: true,           // ES6 转 ES5
+    minify: true,        // 代码压缩
+    autoPrefixWXSS: true // 样式补全
+  }
+}).then(() => {
+  console.log('上传成功')
+}).catch(err => {
+  console.error('上传失败:', err)
+})</code></pre>
+      </div>
+
+      <div class="callout info" style="margin-top:1rem;">
+        <span class="callout-icon">💡</span>
+        <div>
+          <strong>获取上传密钥：</strong>在微信公众平台后台 → 开发 → 开发设置 → 小程序代码上传 → 生成密钥，下载 <code>private.key</code> 文件。
+        </div>
+      </div>
+    </div>
+
+    <!-- 审核注意事项 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">审核注意事项</h2>
+
+      <div class="grid-2">
+        <div class="card" style="border-color:var(--primary);">
+          <h3 style="color:var(--primary);">✅ 审核通过要点</h3>
+          <ul style="padding-left:1.2rem;font-size:0.9rem;line-height:2;color:var(--text-light);">
+            <li>功能完整，页面可以正常访问</li>
+            <li>不包含测试数据或占位内容</li>
+            <li>页面有明确的功能和内容</li>
+            <li>符合微信小程序运营规范</li>
+            <li>类目选择正确</li>
+            <li>隐私协议和用户协议齐全</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:var(--accent-pink);">
+          <h3 style="color:var(--accent-pink);">❌ 常见驳回原因</h3>
+          <ul style="padding-left:1.2rem;font-size:0.9rem;line-height:2;color:var(--text-light);">
+            <li>页面空白或功能不可用</li>
+            <li>包含诱导分享行为</li>
+            <li>未提供相关资质（如餐饮、医疗）</li>
+            <li>内容涉及敏感信息</li>
+            <li>名称与实际功能不符</li>
+            <li>未处理用户隐私数据</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 恭喜完成 -->
+    <div class="fade-in" style="margin-top:3rem;text-align:center;padding:3rem 2rem;background:var(--gradient-card);border-radius:var(--radius);border:1px solid var(--border);">
+      <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+      <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:0.75rem;">恭喜完成全部课程！</h2>
+      <p style="color:var(--text-light);margin-bottom:2rem;max-width:500px;margin-left:auto;margin-right:auto;">
+        你已经掌握了微信小程序开发的完整流程，从注册账号到发布上线。
+        现在可以开始打造你自己的小程序了！
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="https://developers.weixin.qq.com/miniprogram/dev/api/" target="_blank" class="btn btn-primary">查看完整 API 文档</a>
+        <a href="index.html" class="btn btn-outline">回到首页复习</a>
+      </div>
+    </div>
+
+    <!-- 本章小结 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">本章小结</h2>
+      <ul class="checklist" data-key="ch8-checklist">
+        <li><input type="checkbox" id="c1"><label for="c1">掌握了模拟器和真机调试方法</label></li>
+        <li><input type="checkbox" id="c2"><label for="c2">了解了常见问题的排查方法</label></li>
+        <li><input type="checkbox" id="c3"><label for="c3">掌握了 setData 的优化技巧</label></li>
+        <li><input type="checkbox" id="c4"><label for="c4">理解了发布流程（上传 → 体验 → 审核 → 发布）</label></li>
+        <li><input type="checkbox" id="c5"><label for="c5">了解了 CI/CD 自动化上传的方法</label></li>
+      </ul>
+    </div>
+
+    <div class="chapter-nav">
+      <a href="step7-api.html">
+        <span><span class="nav-label">← 上一章</span>常用 API 与数据交互</span>
+      </a>
+      <a href="index.html" style="text-align:right;margin-left:auto;">
+        <span><span class="nav-label">回到首页 →</span>学习路线图</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <p>本教程基于 <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/" target="_blank">微信小程序官方文档</a> 整理 · 仅供学习参考</p>
+</footer>
+
+<button class="back-to-top" title="返回顶部">↑</button>
+<script src="shared/app.js"></script>
+</body>
+</html>

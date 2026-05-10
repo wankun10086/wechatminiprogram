@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第1章：注册与环境搭建 - 微信小程序开发教程</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+
+<div class="scroll-progress"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+    小程序开发教程
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="step1-register.html" class="active">环境搭建</a></li>
+    <li><a href="step2-structure.html">项目结构</a></li>
+    <li><a href="step3-config.html">配置系统</a></li>
+    <li><a href="step4-lifecycle.html">生命周期</a></li>
+    <li><a href="step5-view.html">视图层</a></li>
+    <li><a href="step6-component.html">组件</a></li>
+    <li><a href="step7-api.html">API</a></li>
+    <li><a href="step8-publish.html">发布</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="theme-toggle" title="切换暗色模式">🌙</button>
+    <button class="mobile-menu-btn" title="菜单"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <!-- 页面标题 -->
+  <div class="page-header">
+    <h1>第 1 章：注册与环境搭建</h1>
+    <p>完成小程序账号注册、安装开发工具、创建并运行你的第一个小程序</p>
+  </div>
+
+  <div class="section" style="max-width:900px;">
+
+    <!-- 概览 -->
+    <div class="callout info fade-in">
+      <span class="callout-icon">📋</span>
+      <div>
+        <strong>本章目标：</strong>完成开发环境搭建，成功运行第一个小程序。预计耗时 30 分钟。<br>
+        <strong>你需要准备：</strong>一台电脑（Windows 或 macOS）、一个微信号、一个邮箱地址。
+      </div>
+    </div>
+
+    <!-- 步骤引导 -->
+    <div class="steps" style="margin-top:3rem;">
+
+      <!-- 第一步：注册账号 -->
+      <div class="step-item fade-in" data-step="1">
+        <h3>注册微信小程序账号</h3>
+        <p>访问微信公众平台注册小程序账号，获取专属的 AppID。</p>
+
+        <div class="table-wrapper" style="margin-top:1rem;">
+          <table>
+            <thead>
+              <tr><th>步骤</th><th>操作</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>访问 mp.weixin.qq.com</td><td>微信公众平台官网</td></tr>
+              <tr><td>2</td><td>点击「立即注册」</td><td>选择注册类型为「小程序」</td></tr>
+              <tr><td>3</td><td>填写邮箱和密码</td><td>邮箱不能绑定过其他公众平台账号</td></tr>
+              <tr><td>4</td><td>邮箱验证</td><td>登录邮箱点击验证链接</td></tr>
+              <tr><td>5</td><td>信息登记</td><td>个人开发者选择「个人」类型</td></tr>
+              <tr><td>6</td><td>获取 AppID</td><td>登录后台 → 开发 → 开发设置</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warning" style="margin-top:1rem;">
+          <span class="callout-icon">⚠️</span>
+          <div>
+            <strong>重要：</strong>AppID 是小程序的唯一标识，相当于身份证号。后续创建项目、调用 API 都需要用到。
+            请务必妥善保存！注意区分小程序 AppID 和公众号 AppID。
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二步：安装开发者工具 -->
+      <div class="step-item fade-in" data-step="2">
+        <h3>安装微信开发者工具</h3>
+        <p>微信官方提供的 IDE，集成了编码、调试、预览、上传等全部功能。</p>
+
+        <div class="grid-3" style="margin-top:1rem;">
+          <div class="card" style="text-align:center;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🪟</div>
+            <h3>Windows</h3>
+            <p>下载 .exe 安装包，双击运行，按向导完成安装</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🍎</div>
+            <h3>macOS</h3>
+            <p>下载 .dmg 安装包，拖拽到 Applications 文件夹</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">💡</div>
+            <h3>系统要求</h3>
+            <p>Windows 7+ / macOS 10.13+，建议 8GB 内存以上</p>
+          </div>
+        </div>
+
+        <div class="callout success" style="margin-top:1rem;">
+          <span class="callout-icon">✅</span>
+          <div>
+            <strong>安装完成后：</strong>打开开发者工具，使用微信扫码登录。你将看到项目创建界面。
+          </div>
+        </div>
+      </div>
+
+      <!-- 第三步：创建项目 -->
+      <div class="step-item fade-in" data-step="3">
+        <h3>创建第一个小程序项目</h3>
+        <p>在开发者工具中新建项目，选择模板，填入 AppID。</p>
+
+        <!-- 模拟创建过程 -->
+        <div style="margin-top:1.5rem;">
+          <h4 style="font-size:0.95rem;margin-bottom:1rem;color:var(--text-light);">操作流程演示：</h4>
+
+          <div class="terminal" data-autoplay="true" data-delay="800" data-lines='[
+            "<span class=\"output\">打开微信开发者工具</span>",
+            "<span class=\"output\">→ 点击「+」号新建项目</span>",
+            "<span class=\"output\">→ 项目类型：小程序</span>",
+            "<span class=\"output\">→ 项目名称：my-first-app</span>",
+            "<span class=\"output\">→ 目录：选择一个空文件夹</span>",
+            "<span class=\"output\">→ AppID：填入你的 AppID</span>",
+            "<span class=\"output\">→ 后端服务：不使用云服务</span>",
+            "<span class=\"output\">→ 模板：选择「默认模板」</span>",
+            "<span class=\"output\">→ 点击「确定」</span>",
+            "<span class=\"success\">✅ 项目创建成功！</span>"
+          ]'>
+            <div class="terminal-header">
+              <span class="terminal-dot red"></span>
+              <span class="terminal-dot yellow"></span>
+              <span class="terminal-dot green"></span>
+              <span class="terminal-title">创建项目流程</span>
+            </div>
+            <div class="terminal-body"></div>
+          </div>
+        </div>
+
+        <!-- 项目配置说明 -->
+        <div class="table-wrapper" style="margin-top:1.5rem;">
+          <table>
+            <thead>
+              <tr><th>配置项</th><th>说明</th><th>建议</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>AppID</code></td><td>小程序唯一标识</td><td>使用注册时获取的真实 AppID</td></tr>
+              <tr><td><code>项目名称</code></td><td>本地项目名称，不影响线上</td><td>使用英文，如 my-first-app</td></tr>
+              <tr><td><code>目录</code></td><td>代码存放路径</td><td>必须是空目录</td></tr>
+              <tr><td><code>后端服务</code></td><td>是否使用微信云开发</td><td>初学建议选「不使用云服务」</td></tr>
+              <tr><td><code>模板</code></td><td>项目初始模板</td><td>选择「默认模板」快速上手</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 第四步：编译预览 -->
+      <div class="step-item fade-in" data-step="4">
+        <h3>编译与预览</h3>
+        <p>项目创建后，即可在模拟器中查看效果，也可以扫码在真机上体验。</p>
+
+        <div class="grid-2" style="margin-top:1rem;">
+          <div class="card">
+            <h3>🖥️ 模拟器预览</h3>
+            <p>点击工具栏的 <strong>「编译」</strong> 按钮（或按快捷键 <code>Ctrl+B</code>），左侧模拟器会自动刷新显示小程序页面。</p>
+            <ul style="margin-top:0.5rem;padding-left:1.2rem;color:var(--text-light);font-size:0.9rem;">
+              <li>支持选择不同机型模拟</li>
+              <li>可以模拟网络状态（WiFi/4G/离线）</li>
+              <li>可以模拟地理位置</li>
+              <li>支持横竖屏切换</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>📱 真机预览</h3>
+            <p>点击工具栏的 <strong>「预览」</strong> 按钮，生成二维码后用手机微信扫码，即可在真机上体验小程序。</p>
+            <ul style="margin-top:0.5rem;padding-left:1.2rem;color:var(--text-light);font-size:0.9rem;">
+              <li>体验更真实的交互效果</li>
+              <li>可以测试微信 API（如扫码、支付）</li>
+              <li>预览有效期有限，过期需重新生成</li>
+              <li>真机调试模式可查看 Console 日志</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout info" style="margin-top:1rem;">
+          <span class="callout-icon">💡</span>
+          <div>
+            <strong>快捷键提示：</strong>
+            <code>Ctrl+B</code> 编译 ·
+            <code>Ctrl+Shift+P</code> 预览 ·
+            <code>Ctrl+Shift+D</code> 调试 ·
+            <code>Ctrl+,</code> 设置
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .steps -->
+
+    <!-- 开发者工具界面介绍 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;">开发者工具界面速览</h2>
+
+      <!-- 模拟的开发者工具界面 -->
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);">
+        <!-- 顶部工具栏 -->
+        <div style="background:#2c2c2c;padding:8px 16px;display:flex;align-items:center;gap:16px;color:#fff;font-size:0.82rem;">
+          <span style="color:#999;">微信开发者工具</span>
+          <span style="background:#07C160;padding:2px 10px;border-radius:4px;font-size:0.75rem;">编译</span>
+          <span style="background:#4A90D9;padding:2px 10px;border-radius:4px;font-size:0.75rem;">预览</span>
+          <span style="background:#FF6B35;padding:2px 10px;border-radius:4px;font-size:0.75rem;">上传</span>
+          <span style="flex:1;"></span>
+          <span style="background:#FFC843;color:#000;padding:2px 10px;border-radius:4px;font-size:0.75rem;">调试器</span>
+        </div>
+
+        <!-- 主体区域 -->
+        <div style="display:grid;grid-template-columns:200px 1fr 320px;min-height:400px;">
+          <!-- 文件树 -->
+          <div style="background:#f8f8f8;border-right:1px solid var(--border);padding:12px;font-size:0.8rem;font-family:var(--font-mono);">
+            <div style="color:#999;margin-bottom:8px;font-size:0.75rem;font-weight:600;">文件树</div>
+            <div style="color:var(--accent-blue);">📁 pages</div>
+            <div style="padding-left:16px;color:var(--accent-blue);">📁 index</div>
+            <div style="padding-left:32px;color:#e06c75;">index.js</div>
+            <div style="padding-left:32px;color:#e06c75;">index.wxml</div>
+            <div style="padding-left:32px;color:#d19a66;">index.wxss</div>
+            <div style="padding-left:32px;color:#98c379;">index.json</div>
+            <div style="padding-left:16px;color:var(--accent-blue);">📁 logs</div>
+            <div style="color:#e06c75;">app.js</div>
+            <div style="color:#98c379;">app.json</div>
+            <div style="color:#d19a66;">app.wxss</div>
+          </div>
+
+          <!-- 编辑区 -->
+          <div style="background:#1e1e2e;padding:12px;font-size:0.78rem;font-family:var(--font-mono);color:#cdd6f4;overflow:auto;">
+            <div style="color:#999;margin-bottom:8px;font-size:0.75rem;">编辑器 - index.wxml</div>
+            <div><span style="color:#c678dd;">&lt;view</span> <span style="color:#d19a66;">class</span>=<span style="color:#98c379;">"container"</span><span style="color:#c678dd;">&gt;</span></div>
+            <div style="padding-left:2em;"><span style="color:#c678dd;">&lt;text&gt;</span><span style="color:#98c379;">Hello, 小程序!</span><span style="color:#c678dd;">&lt;/text&gt;</span></div>
+            <div style="padding-left:2em;"><span style="color:#c678dd;">&lt;button</span> <span style="color:#d19a66;">bindtap</span>=<span style="color:#98c379;">"onTap"</span><span style="color:#c678dd;">&gt;</span></div>
+            <div style="padding-left:4em;"><span style="color:#98c379;">点击我</span></div>
+            <div style="padding-left:2em;"><span style="color:#c678dd;">&lt;/button&gt;</span></div>
+            <div><span style="color:#c678dd;">&lt;/view&gt;</span></div>
+          </div>
+
+          <!-- 模拟器 -->
+          <div style="background:#f0f0f0;border-left:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:16px;">
+            <div style="color:#999;font-size:0.75rem;font-weight:600;margin-bottom:12px;">模拟器</div>
+            <div style="background:#000;border-radius:24px;padding:8px;width:240px;">
+              <div style="background:#fff;border-radius:18px;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;padding:6px 12px;font-size:10px;font-weight:600;">
+                  <span>9:41</span>
+                  <span>📶 🔋</span>
+                </div>
+                <div style="text-align:center;padding:8px;font-size:14px;font-weight:600;border-bottom:1px solid #f0f0f0;">
+                  微信小程序
+                </div>
+                <div style="padding:20px;text-align:center;background:#f5f5f5;min-height:200px;">
+                  <p style="font-size:16px;font-weight:600;margin-bottom:16px;">Hello, 小程序!</p>
+                  <button style="background:#07C160;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:14px;">点击我</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <div style="background:#f8f8f8;border-top:1px solid var(--border);padding:6px 16px;display:flex;justify-content:space-between;font-size:0.75rem;color:#999;">
+          <span>✅ 编译成功 · 无警告</span>
+          <span>基础库 3.3.4 · 0 错误</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 安装 Node.js -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">（可选）安装 Node.js</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        原生小程序开发不强制要求 Node.js，但以下场景需要使用：
+      </p>
+
+      <div class="grid-3 stagger">
+        <div class="card fade-in">
+          <h3>📦 npm 依赖</h3>
+          <p>安装第三方库（如 dayjs、lodash）需要 npm 包管理器</p>
+        </div>
+        <div class="card fade-in">
+          <h3>🛠️ 跨端框架</h3>
+          <p>使用 Taro、uni-app 等框架开发需要 Node.js 环境</p>
+        </div>
+        <div class="card fade-in">
+          <h3>🚀 CI/CD</h3>
+          <p>使用 miniprogram-ci 自动化上传代码需要 Node.js</p>
+        </div>
+      </div>
+
+      <div class="terminal" style="margin-top:1.5rem;" data-autoplay="true" data-delay="600" data-lines='[
+        "<span class=\"prompt\">$ </span><span class=\"cmd\">node --version</span>",
+        "<span class=\"output\">v20.11.0</span>",
+        "<span class=\"prompt\">$ </span><span class=\"cmd\">npm --version</span>",
+        "<span class=\"output\">10.2.4</span>",
+        "<span class=\"success\">✅ Node.js 环境就绪！</span>"
+      ]'>
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span class="terminal-title">验证安装</span>
+        </div>
+        <div class="terminal-body"></div>
+      </div>
+
+      <div class="callout info" style="margin-top:1rem;">
+        <span class="callout-icon">💡</span>
+        <div>
+          <strong>推荐版本：</strong>Node.js LTS（当前推荐 v20.x），从 <a href="https://nodejs.org/" target="_blank">nodejs.org</a> 下载安装。
+        </div>
+      </div>
+    </div>
+
+    <!-- 本章小结 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">本章小结</h2>
+      <ul class="checklist">
+        <li><input type="checkbox" id="c1"><label for="c1">注册了微信小程序账号</label></li>
+        <li><input type="checkbox" id="c2"><label for="c2">获取了 AppID</label></li>
+        <li><input type="checkbox" id="c3"><label for="c3">安装了微信开发者工具</label></li>
+        <li><input type="checkbox" id="c4"><label for="c4">创建了第一个小程序项目</label></li>
+        <li><input type="checkbox" id="c5"><label for="c5">在模拟器中看到了 Hello World 页面</label></li>
+        <li><input type="checkbox" id="c6"><label for="c6">（可选）安装了 Node.js</label></li>
+      </ul>
+    </div>
+
+    <!-- 章节导航 -->
+    <div class="chapter-nav">
+      <a href="index.html">
+        <span>
+          <span class="nav-label">← 上一章</span>
+          首页
+        </span>
+      </a>
+      <a href="step2-structure.html" style="text-align:right;margin-left:auto;">
+        <span>
+          <span class="nav-label">下一章 →</span>
+          项目结构与文件类型
+        </span>
+      </a>
+    </div>
+
+  </div><!-- .section -->
+</main>
+
+<footer class="footer">
+  <p>本教程基于 <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/" target="_blank">微信小程序官方文档</a> 整理 · 仅供学习参考</p>
+</footer>
+
+<button class="back-to-top" title="返回顶部">↑</button>
+<script src="shared/app.js"></script>
+</body>
+</html>

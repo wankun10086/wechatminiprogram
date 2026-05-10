@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>微信小程序开发教程 - 从零到发布</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+
+<!-- 滚动进度条 -->
+<div class="scroll-progress"></div>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+    小程序开发教程
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">首页</a></li>
+    <li><a href="step1-register.html">环境搭建</a></li>
+    <li><a href="step2-structure.html">项目结构</a></li>
+    <li><a href="step3-config.html">配置系统</a></li>
+    <li><a href="step4-lifecycle.html">生命周期</a></li>
+    <li><a href="step5-view.html">视图层</a></li>
+    <li><a href="step6-component.html">组件</a></li>
+    <li><a href="step7-api.html">API</a></li>
+    <li><a href="step8-publish.html">发布</a></li>
+  </ul>
+
+  <div class="nav-controls">
+    <button class="theme-toggle" title="切换暗色模式">🌙</button>
+    <button class="mobile-menu-btn" title="菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content fade-in">
+      <h1>从零开始，打造你的第一个微信小程序</h1>
+      <p class="subtitle">
+        一套完整的微信小程序开发教程，涵盖从环境搭建到发布上线的全流程。
+        适合零基础开发者，边学边练，轻松上手。
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="step1-register.html" class="btn btn-primary">开始学习 →</a>
+        <a href="#roadmap" class="btn btn-outline">查看路线图</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 快速了解 -->
+  <section class="section">
+    <div class="section-title fade-in">
+      <h2>什么是微信小程序？</h2>
+      <p>不需要下载安装即可使用的应用，用完即走，触手可及</p>
+    </div>
+
+    <div class="grid-3 stagger">
+      <div class="card fade-in">
+        <div class="card-icon green">📱</div>
+        <h3>即用即走</h3>
+        <p>用户通过微信扫一扫或搜索即可打开，无需下载安装，用完即关闭，不占用手机存储空间。</p>
+      </div>
+      <div class="card fade-in">
+        <div class="card-icon blue">⚡</div>
+        <h3>原生体验</h3>
+        <p>运行在微信客户端内部，采用双线程架构（渲染层 + 逻辑层），具有接近原生 App 的流畅体验。</p>
+      </div>
+      <div class="card fade-in">
+        <div class="card-icon purple">🔗</div>
+        <h3>微信生态</h3>
+        <p>直接调用微信支付、登录、分享、订阅消息等能力，无缝接入微信 10 亿用户的生态体系。</p>
+      </div>
+    </div>
+
+    <!-- 技术对比 -->
+    <div class="callout info fade-in" style="margin-top:2rem;">
+      <span class="callout-icon">💡</span>
+      <div>
+        <strong>小程序 vs 网页开发：</strong>小程序使用 <code>WXML</code> 替代 HTML、<code>WXSS</code> 替代 CSS、
+        不能操作 <code>DOM</code>（没有 window、document）。如果你有前端基础，上手会非常快！
+      </div>
+    </div>
+  </section>
+
+  <!-- 学习路线图 -->
+  <section class="section" id="roadmap">
+    <div class="section-title fade-in">
+      <h2>学习路线图</h2>
+      <p>8 个章节，从注册账号到发布上线，循序渐进掌握小程序开发</p>
+    </div>
+
+    <div class="route-map stagger">
+      <a href="step1-register.html" class="route-card fade-in">
+        <div class="route-num">1</div>
+        <h3>注册与环境搭建</h3>
+        <p>注册小程序账号、安装开发者工具、创建第一个项目、编译预览</p>
+        <span class="route-time">⏱ 约 30 分钟</span>
+      </a>
+
+      <a href="step2-structure.html" class="route-card fade-in">
+        <div class="route-num">2</div>
+        <h3>项目结构与文件类型</h3>
+        <p>理解 .js / .wxml / .wxss / .json 四种核心文件的作用和语法</p>
+        <span class="route-time">⏱ 约 40 分钟</span>
+      </a>
+
+      <a href="step3-config.html" class="route-card fade-in">
+        <div class="route-num">3</div>
+        <h3>配置系统</h3>
+        <p>掌握 app.json 全局配置和页面配置，设置窗口表现、TabBar 等</p>
+        <span class="route-time">⏱ 约 30 分钟</span>
+      </a>
+
+      <a href="step4-lifecycle.html" class="route-card fade-in">
+        <div class="route-num">4</div>
+        <h3>生命周期与逻辑层</h3>
+        <p>理解 App 和 Page 的生命周期、页面路由、模块化开发</p>
+        <span class="route-time">⏱ 约 45 分钟</span>
+      </a>
+
+      <a href="step5-view.html" class="route-card fade-in">
+        <div class="route-num">5</div>
+        <h3>视图层开发</h3>
+        <p>数据绑定、条件渲染、列表渲染、事件系统、WXS 脚本</p>
+        <span class="route-time">⏱ 约 50 分钟</span>
+      </a>
+
+      <a href="step6-component.html" class="route-card fade-in">
+        <div class="route-num">6</div>
+        <h3>自定义组件</h3>
+        <p>创建可复用组件、组件通信、生命周期、behaviors 复用</p>
+        <span class="route-time">⏱ 约 40 分钟</span>
+      </a>
+
+      <a href="step7-api.html" class="route-card fade-in">
+        <div class="route-num">7</div>
+        <h3>常用 API 与数据交互</h3>
+        <p>网络请求、本地存储、交互反馈、导航跳转、npm 依赖管理</p>
+        <span class="route-time">⏱ 约 50 分钟</span>
+      </a>
+
+      <a href="step8-publish.html" class="route-card fade-in">
+        <div class="route-num">8</div>
+        <h3>调试、优化与发布</h3>
+        <p>调试技巧、性能优化、版本上传、提审发布、CI/CD 自动化</p>
+        <span class="route-time">⏱ 约 40 分钟</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 核心概念速览 -->
+  <section class="section">
+    <div class="section-title fade-in">
+      <h2>核心概念速览</h2>
+      <p>开始学习前，先了解几个关键概念</p>
+    </div>
+
+    <div class="grid-2 stagger">
+      <div class="card fade-in">
+        <div class="card-icon orange">📐</div>
+        <h3>双线程架构</h3>
+        <p>渲染层（WebView）和逻辑层（JsCore）分离运行，通过微信客户端（Native）进行数据传递。这种设计让页面渲染和业务逻辑互不阻塞。</p>
+      </div>
+      <div class="card fade-in">
+        <div class="card-icon pink">📦</div>
+        <h3>代码包限制</h3>
+        <p>单个分包不超过 <strong>2MB</strong>，所有分包合计不超过 <strong>20MB</strong>。通过分包加载可以按需下载，提升启动速度。</p>
+      </div>
+      <div class="card fade-in">
+        <div class="card-icon yellow">🔄</div>
+        <h3>setData 驱动</h3>
+        <p>小程序采用数据驱动视图的方式，通过 <code>setData()</code> 更新数据，框架自动将数据从逻辑层传递到渲染层并刷新页面。</p>
+      </div>
+      <div class="card fade-in">
+        <div class="card-icon green">🧩</div>
+        <h3>组件化开发</h3>
+        <p>小程序提供了丰富的内置组件（view、text、button 等），同时支持自定义组件，方便代码复用和模块化管理。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 文件结构预览 -->
+  <section class="section">
+    <div class="section-title fade-in">
+      <h2>项目文件一览</h2>
+      <p>一个标准小程序项目的文件结构</p>
+    </div>
+
+    <div class="fade-in" style="max-width:700px;margin:0 auto;">
+      <div class="file-tree">
+        <div><span class="folder">📁 my-miniprogram/</span></div>
+        <div><span class="indent" style="width:24px"></span><span class="folder">📁 pages/</span></div>
+        <div><span class="indent" style="width:48px"></span><span class="folder">📁 index/</span></div>
+        <div><span class="indent" style="width:72px"></span><span class="file">📄 index.js</span> <span style="color:var(--text-light);font-size:0.8rem">— 页面逻辑</span></div>
+        <div><span class="indent" style="width:72px"></span><span class="file">📄 index.wxml</span> <span style="color:var(--text-light);font-size:0.8rem">— 页面结构</span></div>
+        <div><span class="indent" style="width:72px"></span><span class="file">📄 index.wxss</span> <span style="color:var(--text-light);font-size:0.8rem">— 页面样式</span></div>
+        <div><span class="indent" style="width:72px"></span><span class="file">📄 index.json</span> <span style="color:var(--text-light);font-size:0.8rem">— 页面配置</span></div>
+        <div><span class="indent" style="width:48px"></span><span class="folder">📁 logs/</span></div>
+        <div><span class="indent" style="width:72px"></span><span style="color:var(--text-light);font-size:0.8rem">...</span></div>
+        <div><span class="indent" style="width:24px"></span><span class="folder">📁 components/</span> <span style="color:var(--text-light);font-size:0.8rem">— 自定义组件</span></div>
+        <div><span class="indent" style="width:24px"></span><span class="folder">📁 utils/</span> <span style="color:var(--text-light);font-size:0.8rem">— 工具函数</span></div>
+        <div><span class="indent" style="width:24px"></span><span class="file">📄 app.js</span> <span style="color:var(--text-light);font-size:0.8rem">— 小程序入口 ⭐</span></div>
+        <div><span class="indent" style="width:24px"></span><span class="file">📄 app.json</span> <span style="color:var(--text-light);font-size:0.8rem">— 全局配置 ⭐</span></div>
+        <div><span class="indent" style="width:24px"></span><span class="file">📄 app.wxss</span> <span style="color:var(--text-light);font-size:0.8rem">— 全局样式</span></div>
+        <div><span class="indent" style="width:24px"></span><span class="file">📄 project.config.json</span> <span style="color:var(--text-light);font-size:0.8rem">— 项目配置</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 开始学习 CTA -->
+  <section class="section" style="text-align:center;padding-bottom:5rem;">
+    <div class="fade-in">
+      <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:1rem;">准备好了吗？</h2>
+      <p style="color:var(--text-light);margin-bottom:2rem;font-size:1.05rem;">
+        整套教程约 5 小时，跟着做就能拥有你的第一个小程序！
+      </p>
+      <a href="step1-register.html" class="btn btn-primary" style="font-size:1.1rem;padding:14px 36px;">
+        🚀 开始第一章：注册与环境搭建
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- 页脚 -->
+<footer class="footer">
+  <p>
+    本教程基于
+    <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/" target="_blank">微信小程序官方文档</a>
+    整理 · 仅供学习参考
+  </p>
+</footer>
+
+<!-- 返回顶部 -->
+<button class="back-to-top" title="返回顶部">↑</button>
+
+<script src="shared/app.js"></script>
+</body>
+</html>

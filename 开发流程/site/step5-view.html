@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第5章：视图层开发 - 微信小程序开发教程</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+
+<div class="scroll-progress"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+    小程序开发教程
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="step1-register.html">环境搭建</a></li>
+    <li><a href="step2-structure.html">项目结构</a></li>
+    <li><a href="step3-config.html">配置系统</a></li>
+    <li><a href="step4-lifecycle.html">生命周期</a></li>
+    <li><a href="step5-view.html" class="active">视图层</a></li>
+    <li><a href="step6-component.html">组件</a></li>
+    <li><a href="step7-api.html">API</a></li>
+    <li><a href="step8-publish.html">发布</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="theme-toggle" title="切换暗色模式">🌙</button>
+    <button class="mobile-menu-btn" title="菜单"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <div class="page-header">
+    <h1>第 5 章：视图层开发</h1>
+    <p>数据绑定、条件渲染、列表渲染、事件系统 — 带实时预览编辑器</p>
+  </div>
+
+  <div class="section" style="max-width:960px;">
+
+    <div class="callout info fade-in">
+      <span class="callout-icon">📋</span>
+      <div>
+        <strong>本章目标：</strong>掌握 WXML 模板语法和 WXSS 样式，学会数据绑定、条件渲染、列表渲染和事件处理。预计耗时 50 分钟。<br>
+        <strong>亮点：</strong>本章包含<strong>实时编辑器</strong>，修改代码即可在手机模拟器中看到效果！
+      </div>
+    </div>
+
+    <!-- 实时编辑器 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:0.5rem;">实时 WXML 编辑器</h2>
+      <p style="color:var(--text-light);margin-bottom:1rem;">
+        在左侧编辑 WXML 代码，右侧手机会实时渲染效果。试试修改文字、添加组件！
+      </p>
+
+      <div class="live-editor" data-wxml-editor>
+        <!-- 编辑器面板 -->
+        <div class="editor-panel">
+          <div class="editor-area">
+            <label>WXML 代码</label>
+            <textarea id="wxml-input" spellcheck="false"><view class="container">
+  <view class="header">
+    <text class="title">我的待办</text>
+    <text class="subtitle">今天有 3 件事要做</text>
+  </view>
+
+  <view class="card">
+    <text>学习小程序开发</text>
+    <button bindtap="onComplete">完成</button>
+  </view>
+
+  <view class="card">
+    <text>写一个 Todo App</text>
+    <button bindtap="onComplete">完成</button>
+  </view>
+
+  <view class="card">
+    <text>发布到微信</text>
+    <button bindtap="onComplete">完成</button>
+  </view>
+
+  <input placeholder="添加新任务..." />
+  <button>添加任务</button>
+</view></textarea>
+          </div>
+          <div class="callout info" style="margin:0;">
+            <span class="callout-icon">💡</span>
+            <div>
+              <strong>试试这些操作：</strong><br>
+              · 修改标题文字<br>
+              · 添加新的 <code>&lt;view&gt;</code> 或 <code>&lt;button&gt;</code><br>
+              · 把 <code>&lt;text&gt;</code> 改成 <code>&lt;view&gt;</code> 看看区别<br>
+              · 添加 <code>wx:if="{{true}}"</code> 条件渲染
+            </div>
+          </div>
+        </div>
+
+        <!-- 手机预览 -->
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-status-bar">
+              <span>9:41</span>
+              <span>📶 🔋</span>
+            </div>
+            <div class="phone-nav-bar">小程序</div>
+            <div class="phone-body" id="wxml-preview"></div>
+          </div>
+          <div class="phone-home-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据绑定 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">数据绑定</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        使用 <code>{{}}</code> 将 JS 中的 data 数据绑定到 WXML 模板中，数据变化时视图自动更新。
+      </p>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">WXML 模板</button>
+          <button class="code-tab-btn" data-index="1">JS 数据</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- 简单绑定 --&gt;
+&lt;text&gt;{{message}}&lt;/text&gt;
+
+&lt;!-- 表达式 --&gt;
+&lt;text&gt;{{count + 1}}&lt;/text&gt;
+&lt;text&gt;{{flag ? '是' : '否'}}&lt;/text&gt;
+&lt;text&gt;{{name + ' - ' + age}}&lt;/text&gt;
+
+&lt;!-- 属性绑定 --&gt;
+&lt;view id="item-{{id}}"&gt;...&lt;/view&gt;
+&lt;image src="{{avatarUrl}}" /&gt;
+&lt;view style="color: {{color}};"&gt;动态样式&lt;/view&gt;
+
+&lt;!-- 对象访问 --&gt;
+&lt;text&gt;{{user.name}}&lt;/text&gt;
+&lt;text&gt;{{list[0]}}&lt;/text&gt;</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">Page({
+  data: {
+    message: 'Hello, 小程序!',
+    count: 0,
+    flag: true,
+    name: '张三',
+    age: 18,
+    id: 42,
+    avatarUrl: '/images/avatar.png',
+    color: '#07C160',
+    user: { name: '李四', age: 25 },
+    list: ['苹果', '香蕉', '橘子']
+  },
+
+  onTapButton() {
+    // 更新数据，视图自动刷新
+    this.setData({
+      count: this.data.count + 1,
+      message: `点击了 ${this.data.count + 1} 次`
+    })
+  }
+})</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 条件渲染 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">条件渲染</h2>
+
+      <div class="grid-2">
+        <div>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML — wx:if</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- wx:if / wx:elif / wx:else --&gt;
+&lt;view wx:if="{{type === 'A'}}"&gt;
+  A 类型内容
+&lt;/view&gt;
+&lt;view wx:elif="{{type === 'B'}}"&gt;
+  B 类型内容
+&lt;/view&gt;
+&lt;view wx:else&gt;
+  其他类型
+&lt;/view&gt;
+
+&lt;!-- wx:if 组（用 block 包裹） --&gt;
+&lt;block wx:if="{{showDetail}}"&gt;
+  &lt;view&gt;标题&lt;/view&gt;
+  &lt;view&gt;详情内容...&lt;/view&gt;
+&lt;/block&gt;</code></pre>
+          </div>
+        </div>
+        <div>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML — hidden</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- hidden 属性 --&gt;
+&lt;view hidden="{{!show}}"&gt;
+  我可以被隐藏和显示
+&lt;/view&gt;</code></pre>
+          </div>
+          <div class="card" style="margin-top:1rem;">
+            <h3>wx:if vs hidden</h3>
+            <div class="table-wrapper" style="margin-top:0.75rem;">
+              <table>
+                <thead><tr><th>特性</th><th>wx:if</th><th>hidden</th></tr></thead>
+                <tbody>
+                  <tr><td>渲染</td><td>条件为 false 时<strong>不渲染</strong></td><td>始终渲染，只是<strong>隐藏</strong></td></tr>
+                  <tr><td>切换开销</td><td>高（销毁/重建）</td><td>低（切换 display）</td></tr>
+                  <tr><td>适用场景</td><td>条件<strong>不常变化</strong></td><td><strong>频繁切换</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 列表渲染 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">列表渲染</h2>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">基本用法</button>
+          <button class="code-tab-btn" data-index="1">自定义变量名</button>
+          <button class="code-tab-btn" data-index="2">嵌套列表</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- wx:for 遍历数组 --&gt;
+&lt;!-- 默认变量名：item（元素）、index（索引） --&gt;
+&lt;view wx:for="{{list}}" wx:key="id"&gt;
+  &lt;text&gt;{{index}}. {{item.name}}&lt;/text&gt;
+&lt;/view&gt;
+
+&lt;!-- JS 数据 --&gt;
+&lt;!-- data: { list: [
+  { id: 1, name: '学习' },
+  { id: 2, name: '编码' },
+  { id: 3, name: '发布' }
+]} --&gt;</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- 使用 wx:for-item 和 wx:for-index 自定义变量名 --&gt;
+&lt;view wx:for="{{students}}"
+      wx:for-item="student"
+      wx:for-index="idx"
+      wx:key="id"&gt;
+  &lt;text&gt;{{idx + 1}}. {{student.name}} - {{student.score}}分&lt;/text&gt;
+&lt;/view&gt;</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- 嵌套列表 --&gt;
+&lt;view wx:for="{{classes}}" wx:key="name" wx:for-item="cls"&gt;
+  &lt;text class="class-name"&gt;{{cls.name}}&lt;/text&gt;
+  &lt;view wx:for="{{cls.students}}" wx:key="*this" wx:for-item="stu"&gt;
+    &lt;text&gt;  - {{stu}}&lt;/text&gt;
+  &lt;/view&gt;
+&lt;/view&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warning" style="margin-top:1rem;">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>wx:key 很重要！</strong>它帮助框架识别列表中每个元素的身份，提升渲染性能。<br>
+          · <code>wx:key="id"</code> — 使用元素的 id 属性<br>
+          · <code>wx:key="*this"</code> — 元素本身（字符串或数字）
+        </div>
+      </div>
+    </div>
+
+    <!-- 事件系统 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">事件系统</h2>
+
+      <div class="grid-2">
+        <div>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">WXML</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- bindtap：冒泡事件 --&gt;
+&lt;view bindtap="onOuterTap"&gt;
+  &lt;button bindtap="onInnerTap"&gt;
+    点击（会冒泡）
+  &lt;/button&gt;
+&lt;/view&gt;
+
+&lt;!-- catchtap：阻止冒泡 --&gt;
+&lt;view bindtap="onOuterTap"&gt;
+  &lt;button catchtap="onInnerTap"&gt;
+    点击（不冒泡）
+  &lt;/button&gt;
+&lt;/view&gt;
+
+&lt;!-- 传参 --&gt;
+&lt;button data-id="{{item.id}}"
+        data-name="{{item.name}}"
+        bindtap="onTapItem"&gt;
+  传递参数
+&lt;/button&gt;</code></pre>
+          </div>
+        </div>
+        <div>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">Page({
+  onOuterTap(e) {
+    console.log('外层被点击')
+  },
+
+  onInnerTap(e) {
+    console.log('按钮被点击')
+  },
+
+  onTapItem(e) {
+    // 通过 dataset 获取参数
+    const { id, name } = e.currentTarget.dataset
+    console.log(id, name)
+
+    // e.detail 包含组件特有的数据
+    // e.type 事件类型
+    // e.target 触发事件的组件
+    // e.currentTarget 绑定事件的组件
+  }
+})</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 事件冒泡动画 -->
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-top:1.5rem;text-align:center;">
+        <h3 style="margin-bottom:1rem;">事件冒泡示意</h3>
+        <div style="display:inline-flex;flex-direction:column;align-items:center;gap:8px;">
+          <div style="background:rgba(7,193,96,0.1);border:2px solid var(--primary);border-radius:16px;padding:24px 48px;position:relative;cursor:pointer;" onclick="this.querySelector('.bubble-log').textContent='外层 bindtap 触发 ✓'">
+            <div style="background:rgba(74,144,217,0.1);border:2px solid var(--accent-blue);border-radius:12px;padding:16px 32px;cursor:pointer;" onclick="event.stopPropagation();this.closest('[style*=border-radius\\:16px]').querySelector('.bubble-log').textContent='内层 catchtap 触发 ✓（未冒泡）'">
+              <div style="background:var(--accent-purple);color:#fff;padding:8px 24px;border-radius:8px;font-weight:600;font-size:0.9rem;cursor:pointer;">
+                🖱️ 点击按钮
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-light);margin-top:4px;">catchtap（不冒泡）</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-light);margin-top:4px;">bindtap（冒泡）</div>
+          </div>
+          <div class="bubble-log" style="margin-top:0.75rem;padding:8px 16px;background:var(--primary-light);border-radius:8px;font-size:0.88rem;color:var(--primary);font-weight:600;min-height:36px;">点击上方按钮试试</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 常用事件 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">常用事件类型</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>事件</th><th>触发时机</th><th>常用场景</th></tr></thead>
+          <tbody>
+            <tr><td><code>tap</code></td><td>手指触摸后马上离开</td><td>按钮点击</td></tr>
+            <tr><td><code>longpress</code></td><td>手指触摸超过 350ms</td><td>长按操作（删除等）</td></tr>
+            <tr><td><code>input</code></td><td>输入框内容变化</td><td>实时搜索、字数统计</td></tr>
+            <tr><td><code>confirm</code></td><td>点击键盘确认键</td><td>表单提交</td></tr>
+            <tr><td><code>scroll</code></td><td>滚动时触发</td><td>滚动加载、吸顶效果</td></tr>
+            <tr><td><code>touchstart</code></td><td>手指触摸开始</td><td>手势识别</td></tr>
+            <tr><td><code>touchmove</code></td><td>手指触摸后移动</td><td>滑动操作</td></tr>
+            <tr><td><code>touchend</code></td><td>手指触摸结束</td><td>滑动结束</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 双向绑定 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">双向绑定</h2>
+      <p style="color:var(--text-light);margin-bottom:1rem;">
+        使用 <code>model:</code> 指令可以实现数据的双向绑定，输入框内容变化时自动更新 data。
+      </p>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">WXML</span><button class="code-copy">复制</button></div>
+<pre><code class="language-html">&lt;!-- 双向绑定（不需要手动监听 input 事件） --&gt;
+&lt;input model:value="{{name}}" placeholder="请输入姓名" /&gt;
+&lt;input model:value="{{phone}}" placeholder="请输入手机号" /&gt;
+
+&lt;!-- 实时显示输入内容 --&gt;
+&lt;text&gt;姓名：{{name}}&lt;/text&gt;
+&lt;text&gt;手机：{{phone}}&lt;/text&gt;
+
+&lt;!-- 也支持 checkbox、radio、slider 等 --&gt;
+&lt;checkbox model:checked="{{agree}}" /&gt;
+&lt;slider model:value="{{volume}}" /&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- WXSS 样式 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">WXSS 样式要点</h2>
+
+      <div class="grid-3 stagger">
+        <div class="card fade-in">
+          <h3>rpx 单位</h3>
+          <p style="font-size:0.88rem;">响应式像素，750rpx = 屏幕宽度。自动适配不同屏幕尺寸。</p>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">CSS</span></div>
+<pre><code class="language-css">.box {
+  width: 750rpx;    /* 满宽 */
+  padding: 20rpx;   /* 约10px */
+  font-size: 28rpx; /* 约14px */
+}</code></pre>
+          </div>
+        </div>
+        <div class="card fade-in">
+          <h3>样式导入</h3>
+          <p style="font-size:0.88rem;">使用 @import 导入公共样式文件。</p>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">CSS</span></div>
+<pre><code class="language-css">/* 导入公共样式 */
+@import '../common.wxss';
+
+/* 导入变量 */
+@import '../variables.wxss';</code></pre>
+          </div>
+        </div>
+        <div class="card fade-in">
+          <h3>选择器限制</h3>
+          <p style="font-size:0.88rem;">WXSS 支持的选择器比 CSS 少。</p>
+          <div style="margin-top:0.5rem;font-size:0.85rem;color:var(--text-light);line-height:1.8;">
+            <div>✅ <code>.class</code></div>
+            <div>✅ <code>#id</code></div>
+            <div>✅ <code>element</code></div>
+            <div>✅ <code>::after</code> <code>::before</code></div>
+            <div>❌ <code>*</code> 通配符</div>
+            <div>❌ <code>:nth-child()</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 本章小结 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">本章小结</h2>
+      <ul class="checklist" data-key="ch5-checklist">
+        <li><input type="checkbox" id="c1"><label for="c1">掌握了 {{}} 数据绑定语法</label></li>
+        <li><input type="checkbox" id="c2"><label for="c2">会使用 wx:if / wx:elif / wx:else 条件渲染</label></li>
+        <li><input type="checkbox" id="c3"><label for="c3">会使用 wx:for 列表渲染，理解 wx:key 的作用</label></li>
+        <li><input type="checkbox" id="c4"><label for="c4">理解了 bindtap / catchtap 的区别（冒泡 vs 不冒泡）</label></li>
+        <li><input type="checkbox" id="c5"><label for="c5">会使用 model: 双向绑定</label></li>
+        <li><input type="checkbox" id="c6"><label for="c6">理解了 rpx 单位和 WXSS 的特点</label></li>
+      </ul>
+    </div>
+
+    <div class="chapter-nav">
+      <a href="step4-lifecycle.html">
+        <span><span class="nav-label">← 上一章</span>生命周期与逻辑层</span>
+      </a>
+      <a href="step6-component.html" style="text-align:right;margin-left:auto;">
+        <span><span class="nav-label">下一章 →</span>自定义组件</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <p>本教程基于 <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/" target="_blank">微信小程序官方文档</a> 整理 · 仅供学习参考</p>
+</footer>
+
+<button class="back-to-top" title="返回顶部">↑</button>
+<script src="shared/app.js"></script>
+</body>
+</html>

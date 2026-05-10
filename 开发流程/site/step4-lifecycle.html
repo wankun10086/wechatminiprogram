@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第4章：生命周期与逻辑层 - 微信小程序开发教程</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+
+<div class="scroll-progress"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+    小程序开发教程
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="step1-register.html">环境搭建</a></li>
+    <li><a href="step2-structure.html">项目结构</a></li>
+    <li><a href="step3-config.html">配置系统</a></li>
+    <li><a href="step4-lifecycle.html" class="active">生命周期</a></li>
+    <li><a href="step5-view.html">视图层</a></li>
+    <li><a href="step6-component.html">组件</a></li>
+    <li><a href="step7-api.html">API</a></li>
+    <li><a href="step8-publish.html">发布</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="theme-toggle" title="切换暗色模式">🌙</button>
+    <button class="mobile-menu-btn" title="菜单"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <div class="page-header">
+    <h1>第 4 章：生命周期与逻辑层</h1>
+    <p>理解 App 和 Page 的生命周期、页面路由机制、模块化开发</p>
+  </div>
+
+  <div class="section" style="max-width:900px;">
+
+    <div class="callout info fade-in">
+      <span class="callout-icon">📋</span>
+      <div>
+        <strong>本章目标：</strong>掌握小程序应用和页面的生命周期，理解页面路由机制，学会模块化开发。预计耗时 45 分钟。
+      </div>
+    </div>
+
+    <!-- App 生命周期 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">应用生命周期 App()</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        在 <code>app.js</code> 中使用 <code>App()</code> 注册小程序实例，定义全局生命周期回调。
+      </p>
+
+      <!-- 可点击的生命周期图 -->
+      <div class="lifecycle-diagram">
+        <div class="lifecycle-node" style="background:rgba(7,193,96,0.15);color:var(--primary);" data-desc="小程序初始化完成时触发，全局只触发一次。适合做全局数据初始化、获取用户信息等。">
+          🚀 onLaunch
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(74,144,217,0.15);color:var(--accent-blue);" data-desc="小程序启动或从后台进入前台时触发。适合刷新数据、恢复状态。">
+          👁️ onShow
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(124,92,252,0.15);color:var(--accent-purple);" data-desc="小程序从前台进入后台时触发。适合保存数据、暂停计时器等。">
+          🔒 onHide
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(242,109,141,0.15);color:var(--accent-pink);" data-desc="小程序发生脚本错误或 API 调用失败时触发。适合全局错误上报和监控。">
+          ❌ onError
+        </div>
+        <div class="lifecycle-desc">👆 点击上方生命周期节点，查看详细说明</div>
+      </div>
+
+      <div class="code-block" style="margin-top:1.5rem;">
+        <div class="code-header"><span class="code-lang">app.js</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// app.js
+App({
+  onLaunch(options) {
+    // 小程序初始化（全局只触发一次）
+    console.log('小程序启动', options)
+    // 常见用途：检查登录态、获取用户信息
+  },
+
+  onShow(options) {
+    // 小程序显示（启动或从后台切换到前台）
+    console.log('小程序显示', options)
+    // options 包含 scene（启动场景）、path（页面路径）等
+  },
+
+  onHide() {
+    // 小程序隐藏（切换到后台）
+    console.log('小程序隐藏')
+  },
+
+  onError(error) {
+    // 脚本错误或 API 调用失败
+    console.error('错误:', error)
+  },
+
+  // 全局数据（任何页面都可以通过 getApp() 访问）
+  globalData: {
+    userInfo: null,
+    token: '',
+    baseUrl: 'https://api.example.com'
+  }
+})</code></pre>
+      </div>
+    </div>
+
+    <!-- Page 生命周期 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">页面生命周期 Page()</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        每个页面使用 <code>Page()</code> 注册，包含数据、生命周期函数和事件处理函数。
+      </p>
+
+      <!-- 可点击的生命周期图 -->
+      <div class="lifecycle-diagram">
+        <div class="lifecycle-node" style="background:rgba(7,193,96,0.15);color:var(--primary);" data-desc="页面加载时触发（只执行一次）。options 参数包含页面路径中的参数，如 pages/detail/detail?id=123 中的 id。适合初始化数据、发送网络请求。">
+          📥 onLoad
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(74,144,217,0.15);color:var(--accent-blue);" data-desc="页面显示时触发（每次打开都执行）。包括从 navigateBack 返回、从后台切换到前台等场景。适合刷新页面数据。">
+          👁️ onShow
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(124,92,252,0.15);color:var(--accent-purple);" data-desc="页面初次渲染完成时触发（只执行一次）。此时可以操作 DOM（通过 SelectorQuery），适合初始化需要页面尺寸信息的组件。">
+          ✅ onReady
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(255,200,67,0.15);color:var(--accent-yellow);" data-desc="页面隐藏时触发。包括 navigateTo 跳转到其他页面、底部 Tab 切换、App 切换到后台等场景。适合暂停动画、清理定时器。">
+          🔒 onHide
+        </div>
+        <div class="lifecycle-arrow"></div>
+        <div class="lifecycle-node" style="background:rgba(242,109,141,0.15);color:var(--accent-pink);" data-desc="页面卸载时触发。包括 redirectTo 或 navigateBack 到上一页时。适合清理资源、取消未完成的请求。">
+          🗑️ onUnload
+        </div>
+        <div class="lifecycle-desc">👆 点击上方生命周期节点，查看详细说明</div>
+      </div>
+
+      <div class="code-block" style="margin-top:1.5rem;">
+        <div class="code-header"><span class="code-lang">pages/index/index.js</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">Page({
+  // 页面数据
+  data: {
+    message: 'Hello',
+    list: [],
+    loading: true
+  },
+
+  // ========== 生命周期 ==========
+
+  onLoad(options) {
+    // 页面加载（只执行一次）
+    // options = { id: '123' } （来自页面参数）
+    console.log('页面参数:', options)
+    this.fetchData()
+  },
+
+  onShow() {
+    // 页面显示（每次打开都执行）
+    console.log('页面显示')
+  },
+
+  onReady() {
+    // 首次渲染完成（只执行一次）
+    console.log('页面就绪')
+  },
+
+  onHide() {
+    // 页面隐藏
+    console.log('页面隐藏')
+  },
+
+  onUnload() {
+    // 页面卸载
+    console.log('页面卸载')
+  },
+
+  // ========== 用户交互 ==========
+
+  onPullDownRefresh() {
+    // 下拉刷新（需要在 page.json 中开启）
+    this.fetchData().then(() => {
+      wx.stopPullDownRefresh()
+    })
+  },
+
+  onReachBottom() {
+    // 上拉触底加载更多
+    this.loadMore()
+  },
+
+  onShareAppMessage() {
+    // 分享给朋友
+    return {
+      title: '分享标题',
+      path: '/pages/index/index?id=123'
+    }
+  },
+
+  // ========== 自定义方法 ==========
+
+  fetchData() {
+    return new Promise((resolve) => {
+      // 模拟网络请求
+      setTimeout(() => {
+        this.setData({
+          list: ['项目1', '项目2', '项目3'],
+          loading: false
+        })
+        resolve()
+      }, 1000)
+    })
+  },
+
+  onTapItem(e) {
+    // 事件处理函数
+    const index = e.currentTarget.dataset.index
+    wx.navigateTo({
+      url: `/pages/detail/detail?id=${index}`
+    })
+  }
+})</code></pre>
+      </div>
+    </div>
+
+    <!-- 生命周期顺序对比 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">生命周期执行顺序</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🚀 小程序启动</h3>
+          <div style="font-family:var(--font-mono);font-size:0.88rem;line-height:2;color:var(--text-light);margin-top:0.5rem;">
+            <div>1. <code>App.onLaunch</code> <span style="color:var(--primary);">← 初始化</span></div>
+            <div>2. <code>App.onShow</code> <span style="color:var(--primary);">← 前台显示</span></div>
+            <div>3. <code>Page.onLoad</code> <span style="color:var(--accent-blue);">← 首页加载</span></div>
+            <div>4. <code>Page.onShow</code> <span style="color:var(--accent-blue);">← 首页显示</span></div>
+            <div>5. <code>Page.onReady</code> <span style="color:var(--accent-blue);">← 首页就绪</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔀 页面跳转</h3>
+          <div style="font-family:var(--font-mono);font-size:0.88rem;line-height:2;color:var(--text-light);margin-top:0.5rem;">
+            <div>当前页: <code>onHide</code> <span style="color:var(--accent-yellow);">← 隐藏</span></div>
+            <div>新页面: <code>onLoad</code> <span style="color:var(--accent-blue);">← 加载</span></div>
+            <div>新页面: <code>onShow</code> <span style="color:var(--accent-blue);">← 显示</span></div>
+            <div>新页面: <code>onReady</code> <span style="color:var(--accent-blue);">← 就绪</span></div>
+            <div style="margin-top:0.5rem;border-top:1px dashed var(--border);padding-top:0.5rem;">
+              返回时: 新页面 <code>onUnload</code> <span style="color:var(--accent-pink);">← 卸载</span>
+            </div>
+            <div>当前页: <code>onShow</code> <span style="color:var(--accent-blue);">← 重新显示</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 页面路由 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">页面路由</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        小程序通过<strong>页面栈</strong>管理页面，最多 <strong>10 层</strong>。点击「下一步」查看路由动画。
+      </p>
+
+      <!-- 路由栈动画 -->
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;">
+        <div class="route-stack" data-pages='["首页","列表页","详情页"]' data-actions='[
+          {"type":"push","page":"列表页","desc":"wx.navigateTo → 打开列表页"},
+          {"type":"push","page":"详情页","desc":"wx.navigateTo → 打开详情页"},
+          {"type":"pop","desc":"wx.navigateBack → 返回列表页"},
+          {"type":"redirect","page":"设置页","desc":"wx.redirectTo → 重定向到设置页"}
+        ]'></div>
+        <div class="route-controls" style="text-align:center;margin-top:1rem;"></div>
+      </div>
+
+      <!-- 路由 API 对比 -->
+      <div class="table-wrapper" style="margin-top:1.5rem;">
+        <table>
+          <thead>
+            <tr><th>API</th><th>作用</th><th>页面栈变化</th><th>能否返回</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>wx.navigateTo</code></td><td>打开新页面</td><td>push 新页面</td><td>✅ 可以</td></tr>
+            <tr><td><code>wx.redirectTo</code></td><td>重定向当前页</td><td>替换栈顶页面</td><td>❌ 不可以</td></tr>
+            <tr><td><code>wx.navigateBack</code></td><td>返回上一页</td><td>pop 栈顶页面</td><td>—</td></tr>
+            <tr><td><code>wx.switchTab</code></td><td>切换 Tab</td><td>清空非 Tab 页面</td><td>❌ 不可以</td></tr>
+            <tr><td><code>wx.reLaunch</code></td><td>重启小程序</td><td>清空所有页面</td><td>❌ 不可以</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 获取实例 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">获取应用和页面实例</h2>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">getApp()</button>
+          <button class="code-tab-btn" data-index="1">getCurrentPages()</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 在任何页面中获取 App 实例
+const app = getApp()
+
+// 访问全局数据
+console.log(app.globalData.userInfo)
+console.log(app.globalData.token)
+
+// 设置全局数据
+app.globalData.token = 'new-token'</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 获取当前页面栈
+const pages = getCurrentPages()
+
+// 当前页面
+const currentPage = pages[pages.length - 1]
+console.log(currentPage.route)  // 页面路径
+
+// 上一个页面
+const prevPage = pages[pages.length - 2]
+if (prevPage) {
+  // 可以调用上一页的方法或修改数据
+  prevPage.setData({ needRefresh: true })
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块化 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">模块化开发</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        小程序支持 CommonJS 模块系统，使用 <code>require</code> 导入，<code>module.exports</code> 导出。
+      </p>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">导出模块 utils.js</button>
+          <button class="code-tab-btn" data-index="1">导入使用 page.js</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">utils/util.js</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// utils/util.js
+
+function formatTime(date) {
+  const year = date.getFullYear()
+  const month = date.getMonth() + 1
+  const day = date.getDate()
+  return `${year}-${month}-${day}`
+}
+
+function formatPrice(price) {
+  return '¥' + price.toFixed(2)
+}
+
+// 导出
+module.exports = {
+  formatTime,
+  formatPrice
+}</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">pages/index/index.js</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 导入模块
+const util = require('../../utils/util')
+
+Page({
+  onLoad() {
+    const today = util.formatTime(new Date())
+    console.log(today)  // 2026-5-10
+
+    const price = util.formatPrice(99.5)
+    console.log(price)  // ¥99.50
+  }
+})</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 本章小结 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">本章小结</h2>
+      <ul class="checklist" data-key="ch4-checklist">
+        <li><input type="checkbox" id="c1"><label for="c1">理解了 App 的生命周期（onLaunch → onShow → onHide）</label></li>
+        <li><input type="checkbox" id="c2"><label for="c2">理解了 Page 的生命周期（onLoad → onShow → onReady → onHide → onUnload）</label></li>
+        <li><input type="checkbox" id="c3"><label for="c3">掌握了 5 种页面路由 API 的区别</label></li>
+        <li><input type="checkbox" id="c4"><label for="c4">会使用 getApp() 和 getCurrentPages()</label></li>
+        <li><input type="checkbox" id="c5"><label for="c5">会使用 require/module.exports 进行模块化开发</label></li>
+      </ul>
+    </div>
+
+    <div class="chapter-nav">
+      <a href="step3-config.html">
+        <span><span class="nav-label">← 上一章</span>配置系统</span>
+      </a>
+      <a href="step5-view.html" style="text-align:right;margin-left:auto;">
+        <span><span class="nav-label">下一章 →</span>视图层开发</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <p>本教程基于 <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/" target="_blank">微信小程序官方文档</a> 整理 · 仅供学习参考</p>
+</footer>
+
+<button class="back-to-top" title="返回顶部">↑</button>
+<script src="shared/app.js"></script>
+</body>
+</html>

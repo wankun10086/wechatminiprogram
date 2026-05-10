@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第7章：常用 API 与数据交互 - 微信小程序开发教程</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+
+<div class="scroll-progress"></div>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+    小程序开发教程
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">首页</a></li>
+    <li><a href="step1-register.html">环境搭建</a></li>
+    <li><a href="step2-structure.html">项目结构</a></li>
+    <li><a href="step3-config.html">配置系统</a></li>
+    <li><a href="step4-lifecycle.html">生命周期</a></li>
+    <li><a href="step5-view.html">视图层</a></li>
+    <li><a href="step6-component.html">组件</a></li>
+    <li><a href="step7-api.html" class="active">API</a></li>
+    <li><a href="step8-publish.html">发布</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="theme-toggle" title="切换暗色模式">🌙</button>
+    <button class="mobile-menu-btn" title="菜单"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="main-content">
+
+  <div class="page-header">
+    <h1>第 7 章：常用 API 与数据交互</h1>
+    <p>网络请求、本地存储、交互反馈、导航跳转、npm 依赖管理</p>
+  </div>
+
+  <div class="section" style="max-width:900px;">
+
+    <div class="callout info fade-in">
+      <span class="callout-icon">📋</span>
+      <div>
+        <strong>本章目标：</strong>掌握小程序最常用的 API，包括网络请求、数据存储、用户交互、导航跳转等。预计耗时 50 分钟。
+      </div>
+    </div>
+
+    <!-- API 分类卡片 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">API 速览</h2>
+      <div class="grid-3 stagger">
+        <div class="card fade-in" style="cursor:pointer;" onclick="document.getElementById('network').scrollIntoView({behavior:'smooth'})">
+          <div class="card-icon green">🌐</div>
+          <h3>网络请求</h3>
+          <p>wx.request、WebSocket、文件上传下载</p>
+        </div>
+        <div class="card fade-in" style="cursor:pointer;" onclick="document.getElementById('storage').scrollIntoView({behavior:'smooth'})">
+          <div class="card-icon blue">💾</div>
+          <h3>本地存储</h3>
+          <p>wx.setStorage、wx.getStorage、数据持久化</p>
+        </div>
+        <div class="card fade-in" style="cursor:pointer;" onclick="document.getElementById('interaction').scrollIntoView({behavior:'smooth'})">
+          <div class="card-icon purple">💬</div>
+          <h3>交互反馈</h3>
+          <p>Toast、Modal、Loading、ActionSheet</p>
+        </div>
+        <div class="card fade-in" style="cursor:pointer;" onclick="document.getElementById('navigate').scrollIntoView({behavior:'smooth'})">
+          <div class="card-icon orange">🧭</div>
+          <h3>导航跳转</h3>
+          <p>navigateTo、redirectTo、switchTab</p>
+        </div>
+        <div class="card fade-in" style="cursor:pointer;" onclick="document.getElementById('login').scrollIntoView({behavior:'smooth'})">
+          <div class="card-icon pink">🔑</div>
+          <h3>微信登录</h3>
+          <p>wx.login、获取用户信息、手机号验证</p>
+        </div>
+        <div class="card fade-in" style="cursor:pointer;" onclick="document.getElementById('npm').scrollIntoView({behavior:'smooth'})">
+          <div class="card-icon yellow">📦</div>
+          <h3>npm 依赖</h3>
+          <p>安装第三方库、构建 npm、分包加载</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 网络请求 -->
+    <div class="fade-in" style="margin-top:3rem;" id="network">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">网络请求</h2>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">GET 请求</button>
+          <button class="code-tab-btn" data-index="1">POST 请求</button>
+          <button class="code-tab-btn" data-index="2">Promise 封装</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// GET 请求
+wx.request({
+  url: 'https://api.example.com/users',
+  method: 'GET',
+  data: {
+    page: 1,
+    limit: 10
+  },
+  header: {
+    'Authorization': 'Bearer ' + wx.getStorageSync('token')
+  },
+  success(res) {
+    console.log('状态码:', res.statusCode)
+    console.log('数据:', res.data)
+  },
+  fail(err) {
+    console.error('请求失败:', err)
+  }
+})</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// POST 请求
+wx.request({
+  url: 'https://api.example.com/users',
+  method: 'POST',
+  data: {
+    name: '张三',
+    age: 18
+  },
+  header: {
+    'content-type': 'application/json'
+  },
+  success(res) {
+    if (res.statusCode === 200) {
+      wx.showToast({ title: '提交成功' })
+    }
+  }
+})</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">utils/request.js</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 封装 Promise 版本的请求
+function request(url, options = {}) {
+  return new Promise((resolve, reject) => {
+    wx.request({
+      url,
+      method: options.method || 'GET',
+      data: options.data,
+      header: {
+        'content-type': 'application/json',
+        'Authorization': 'Bearer ' + wx.getStorageSync('token'),
+        ...options.header
+      },
+      success(res) {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          resolve(res.data)
+        } else {
+          reject(res)
+        }
+      },
+      fail: reject
+    })
+  })
+}
+
+// 使用 async/await
+async function getUsers() {
+  try {
+    const data = await request('https://api.example.com/users')
+    return data
+  } catch (err) {
+    wx.showToast({ title: '网络错误', icon: 'error' })
+  }
+}
+
+module.exports = { request, getUsers }</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warning" style="margin-top:1rem;">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>域名配置：</strong>小程序只能请求在后台配置过的合法域名。开发阶段可以在开发者工具中勾选「不校验合法域名」。<br>
+          <strong>请求限制：</strong>同时最多 10 个网络请求。
+        </div>
+      </div>
+    </div>
+
+    <!-- 本地存储 -->
+    <div class="fade-in" style="margin-top:3rem;" id="storage">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">本地存储</h2>
+
+      <div class="code-tabs">
+        <div class="code-tab-btns">
+          <button class="code-tab-btn active" data-index="0">同步 API</button>
+          <button class="code-tab-btn" data-index="1">异步 API</button>
+        </div>
+        <div class="code-tab-content active">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// ===== 存储 =====
+// 存储字符串
+wx.setStorageSync('token', 'abc123')
+
+// 存储对象（自动序列化）
+wx.setStorageSync('user', {
+  name: '张三',
+  age: 18,
+  avatar: '/images/avatar.png'
+})
+
+// ===== 读取 =====
+const token = wx.getStorageSync('token')
+const user = wx.getStorageSync('user')
+console.log(user.name)  // 张三
+
+// ===== 删除 =====
+wx.removeStorageSync('token')
+
+// ===== 清空所有 =====
+wx.clearStorageSync()
+
+// ===== 获取存储信息 =====
+const info = wx.getStorageInfoSync()
+console.log(info.keys)      // 所有 key 的数组
+console.log(info.currentSize) // 当前占用大小（KB）
+console.log(info.limitSize)   // 限制大小（KB）</code></pre>
+          </div>
+        </div>
+        <div class="code-tab-content">
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 异步存储（推荐在不确定数据大小时使用）
+wx.setStorage({
+  key: 'bigData',
+  data: largeArray,
+  success() {
+    console.log('存储成功')
+  },
+  fail(err) {
+    console.error('存储失败:', err)
+  }
+})
+
+// 异步读取
+wx.getStorage({
+  key: 'user',
+  success(res) {
+    console.log(res.data)
+  }
+})</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout info" style="margin-top:1rem;">
+        <span class="callout-icon">💡</span>
+        <div>
+          <strong>存储限制：</strong>单个 key 最大 1MB，总大小最大 10MB。存储的数据会持久化，除非用户主动清除小程序数据。
+        </div>
+      </div>
+    </div>
+
+    <!-- 交互反馈 -->
+    <div class="fade-in" style="margin-top:3rem;" id="interaction">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">交互反馈</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>✅ Toast 轻提示</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 成功提示
+wx.showToast({
+  title: '保存成功',
+  icon: 'success',
+  duration: 2000
+})
+
+// 纯文字提示
+wx.showToast({
+  title: '已复制',
+  icon: 'none'
+})</code></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>⏳ Loading 加载</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 显示加载
+wx.showLoading({
+  title: '加载中...',
+  mask: true  // 防止触摸穿透
+})
+
+// 隐藏加载（必须手动调用）
+wx.hideLoading()</code></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>❓ Modal 对话框</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">wx.showModal({
+  title: '提示',
+  content: '确定要删除吗？',
+  confirmText: '确定',
+  confirmColor: '#07C160',
+  success(res) {
+    if (res.confirm) {
+      console.log('用户点了确定')
+    } else if (res.cancel) {
+      console.log('用户点了取消')
+    }
+  }
+})</code></pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📋 ActionSheet 菜单</h3>
+          <div class="code-block" style="margin-top:0.5rem;">
+            <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">wx.showActionSheet({
+  itemList: ['拍照', '从相册选择', '取消'],
+  success(res) {
+    switch (res.tapIndex) {
+      case 0: /* 拍照 */ break
+      case 1: /* 相册 */ break
+    }
+  }
+})</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 导航跳转 -->
+    <div class="fade-in" style="margin-top:3rem;" id="navigate">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">导航跳转</h2>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 跳转到新页面（可返回）
+wx.navigateTo({
+  url: '/pages/detail/detail?id=123&name=test'
+})
+
+// 重定向当前页（不可返回）
+wx.redirectTo({
+  url: '/pages/login/login'
+})
+
+// 返回上一页
+wx.navigateBack({
+  delta: 1  // 返回层数
+})
+
+// 切换 Tab 页
+wx.switchTab({
+  url: '/pages/index/index'  // 不能带参数
+})
+
+// 关闭所有页面，打开某个页面
+wx.reLaunch({
+  url: '/pages/index/index'
+})</code></pre>
+      </div>
+
+      <div class="callout info" style="margin-top:1rem;">
+        <span class="callout-icon">💡</span>
+        <div>
+          <strong>页面间传参：</strong>通过 URL 查询字符串传参，在目标页面的 <code>onLoad(options)</code> 中通过 <code>options</code> 获取。<br>
+          <strong>注意：</strong>参数值需要 <code>encodeURIComponent</code> 编码。
+        </div>
+      </div>
+    </div>
+
+    <!-- 微信登录 -->
+    <div class="fade-in" style="margin-top:3rem;" id="login">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">微信登录流程</h2>
+
+      <!-- 流程图 -->
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-bottom:2rem;">
+        <div style="background:var(--primary);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          📱 小程序端<br><code>wx.login()</code>
+        </div>
+        <span style="color:var(--text-light);font-size:1.5rem;">→</span>
+        <div style="background:var(--accent-blue);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          🎫 获取 code
+        </div>
+        <span style="color:var(--text-light);font-size:1.5rem;">→</span>
+        <div style="background:var(--accent-purple);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          🖥️ 发送到后端
+        </div>
+        <span style="color:var(--text-light);font-size:1.5rem;">→</span>
+        <div style="background:var(--accent-orange);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          🔄 code 换 openid
+        </div>
+        <span style="color:var(--text-light);font-size:1.5rem;">→</span>
+        <div style="background:var(--accent-pink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          🎫 返回自定义 token
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 微信登录完整流程
+async function login() {
+  try {
+    // 1. 获取登录凭证 code
+    const { code } = await wx.login()
+
+    // 2. 将 code 发送到后端服务器
+    const res = await request('https://api.example.com/login', {
+      method: 'POST',
+      data: { code }
+    })
+
+    // 3. 保存后端返回的自定义 token
+    wx.setStorageSync('token', res.token)
+    wx.setStorageSync('userInfo', res.userInfo)
+
+    console.log('登录成功')
+  } catch (err) {
+    console.error('登录失败:', err)
+  }
+}
+
+// 获取用户头像昵称（需要用户主动触发按钮）
+// WXML: &lt;button open-type="chooseAvatar" bindchooseavatar="onChooseAvatar"&gt;
+
+// 获取手机号（需要用户授权）
+// WXML: &lt;button open-type="getPhoneNumber" bindgetphonenumber="onGetPhone"&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- npm 使用 -->
+    <div class="fade-in" style="margin-top:3rem;" id="npm">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">npm 依赖管理</h2>
+
+      <!-- 流程图 -->
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-bottom:2rem;">
+        <div style="background:var(--primary);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          1️⃣ npm init
+        </div>
+        <span style="color:var(--text-light);font-size:1.5rem;">→</span>
+        <div style="background:var(--accent-blue);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          2️⃣ npm install
+        </div>
+        <span style="color:var(--text-light);font-size:1.5rem;">→</span>
+        <div style="background:var(--accent-orange);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          3️⃣ 工具 → 构建 npm
+        </div>
+        <span style="color:var(--text-light);font-size:1.5rem;">→</span>
+        <div style="background:var(--accent-purple);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:0.9rem;text-align:center;">
+          4️⃣ 使用 require 引入
+        </div>
+      </div>
+
+      <div class="terminal" data-autoplay="true" data-delay="700" data-lines='[
+        "<span class=\"prompt\">$ </span><span class=\"cmd\">npm init -y</span>",
+        "<span class=\"output\">Wrote to package.json</span>",
+        "",
+        "<span class=\"prompt\">$ </span><span class=\"cmd\">npm install dayjs lodash</span>",
+        "<span class=\"output\">added 2 packages in 3s</span>",
+        "",
+        "<span class=\"success\">✅ 现在回到开发者工具，点击「工具」→「构建 npm」</span>",
+        "<span class=\"output\">构建后会在 miniprogram_npm/ 目录生成可用的包</span>"
+      ]'>
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span class="terminal-title">npm 安装流程</span>
+        </div>
+        <div class="terminal-body"></div>
+      </div>
+
+      <div class="code-block" style="margin-top:1rem;">
+        <div class="code-header"><span class="code-lang">使用 npm 包</span><button class="code-copy">复制</button></div>
+<pre><code class="language-javascript">// 构建 npm 后，直接 require 使用
+const dayjs = require('dayjs')
+
+Page({
+  onLoad() {
+    const now = dayjs().format('YYYY-MM-DD HH:mm')
+    console.log(now)  // 2026-05-10 14:30
+  }
+})</code></pre>
+      </div>
+
+      <div class="callout warning" style="margin-top:1rem;">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>重要：</strong>小程序不能直接使用 npm 包！必须先在开发者工具中执行「构建 npm」。构建后的包在 <code>miniprogram_npm/</code> 目录。
+        </div>
+      </div>
+    </div>
+
+    <!-- 分包加载 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">分包加载</h2>
+      <p style="color:var(--text-light);margin-bottom:1.5rem;">
+        当代码包接近 2MB 限制时，使用分包按需加载，总上限可达 20MB。
+      </p>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">app.json</span><button class="code-copy">复制</button></div>
+<pre><code class="language-json">{
+  "pages": [
+    "pages/index/index",
+    "pages/about/about"
+  ],
+  "subpackages": [
+    {
+      "root": "packageA",
+      "name": "packA",
+      "pages": [
+        "pages/detail/detail",
+        "pages/list/list"
+      ]
+    },
+    {
+      "root": "packageB",
+      "name": "packB",
+      "pages": [
+        "pages/profile/profile"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["packA"]
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="grid-3" style="margin-top:1rem;">
+        <div class="card">
+          <h3>主包</h3>
+          <p style="font-size:0.88rem;">包含启动页和 TabBar 页面，进入小程序时立即下载。限 2MB。</p>
+        </div>
+        <div class="card">
+          <h3>分包</h3>
+          <p style="font-size:0.88rem;">按业务拆分，进入对应页面时才下载。单包限 2MB。</p>
+        </div>
+        <div class="card">
+          <h3>预下载</h3>
+          <p style="font-size:0.88rem;">preloadRule 配置在特定页面预下载分包，提升体验。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 本章小结 -->
+    <div class="fade-in" style="margin-top:3rem;">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;">本章小结</h2>
+      <ul class="checklist" data-key="ch7-checklist">
+        <li><input type="checkbox" id="c1"><label for="c1">会使用 wx.request 发送 GET/POST 请求</label></li>
+        <li><input type="checkbox" id="c2"><label for="c2">会封装 Promise 版本的请求函数</label></li>
+        <li><input type="checkbox" id="c3"><label for="c3">会使用 wx.setStorage / wx.getStorage 管理本地数据</label></li>
+        <li><input type="checkbox" id="c4"><label for="c4">会使用 Toast、Modal、Loading 等交互反馈</label></li>
+        <li><input type="checkbox" id="c5"><label for="c5">会使用 navigateTo 等 API 进行页面跳转</label></li>
+        <li><input type="checkbox" id="c6"><label for="c6">理解了微信登录流程（code → 后端 → token）</label></li>
+        <li><input type="checkbox" id="c7"><label for="c7">会使用 npm 安装和构建第三方库</label></li>
+      </ul>
+    </div>
+
+    <div class="chapter-nav">
+      <a href="step6-component.html">
+        <span><span class="nav-label">← 上一章</span>自定义组件</span>
+      </a>
+      <a href="step8-publish.html" style="text-align:right;margin-left:auto;">
+        <span><span class="nav-label">下一章 →</span>调试、优化与发布</span>
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <p>本教程基于 <a href="https://developers.weixin.qq.com/miniprogram/dev/framework/" target="_blank">微信小程序官方文档</a> 整理 · 仅供学习参考</p>
+</footer>
+
+<button class="back-to-top" title="返回顶部">↑</button>
+<script src="shared/app.js"></script>
+</body>
+</html>
